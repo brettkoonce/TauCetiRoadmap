@@ -1,5 +1,5 @@
 import Mathlib
-import TauCeti.Combinatorics.ElectricalNetwork.EffectiveResistance
+import TauCeti.Combinatorics.ElectricalNetwork.Flow
 import TauCeti.Combinatorics.ElectricalNetwork.RandomWalk
 import TauCeti.Combinatorics.SimpleGraph.RootedForest
 import TauCeti.Probability.Process.MarkovChain
@@ -16,8 +16,10 @@ are not restated.
 Networks are Tau Ceti's `TauCeti.ElectricalNetwork`: symmetric nonnegative conductance functions
 on a finite type, loops allowed, with the graph of the pairs `x ≠ y` of positive conductance, the
 random walk `TauCeti.ElectricalNetwork.walk`, the voltage `TauCeti.ElectricalNetwork.voltage` of
-the unit current from `a` to `z`, read off the inverse of the Laplacian grounded at `z`, and the
-effective resistance. On a disconnected network every voltage takes the junk value `0`. Spanning
+the unit current from `a` to `z`, read off the inverse of the Laplacian grounded at `z`, the unit
+current `TauCeti.ElectricalNetwork.current` that this voltage drives, and the effective resistance.
+On a disconnected network every voltage and every current takes the junk value `0`. The transfer
+current `transferCurrent` is Tau Ceti's unit current read as a matrix on ordered pairs. Spanning
 trees and rooted forests are Tau Ceti's edge sets `SimpleGraph.spanningTrees` and
 `SimpleGraph.rootedForests`, weighted by the product of their conductances; the weighted uniform
 spanning tree `ust` gives each spanning tree its weight divided by the total weight, and it is the
@@ -77,11 +79,11 @@ def ust (N : ElectricalNetwork V) : Measure (Finset (Sym2 V)) :=
     ENNReal.ofReal (forestWeight N.edgeCond T /
       ∑ T' ∈ N.graph.spanningTrees, forestWeight N.edgeCond T') • Measure.dirac T
 
-/-- 1.1 The transfer current `Y(e, f)` between ordered pairs `e` and `f`: the current
-`c(f) (v(f.1) − v(f.2))` across `f`, from `f.1` to `f.2`, when the unit current enters at `e.1`
-and leaves at `e.2`, `v` being its voltage. -/
+/-- 1.1 The transfer current `Y(e, f)` between ordered pairs `e` and `f`: Tau Ceti's unit current
+`TauCeti.ElectricalNetwork.current` from `e.1` to `e.2`, evaluated across `f` from `f.1` to `f.2`,
+which is `c(f) (v(f.1) − v(f.2))` with `v` the voltage of that current. -/
 def transferCurrent (N : ElectricalNetwork V) (e f : V × V) : ℝ :=
-  N.cond f.1 f.2 * (N.voltage e.1 e.2 f.1 - N.voltage e.1 e.2 f.2)
+  N.current e.1 e.2 f.1 f.2
 
 /-- 1.2 **The projection identity.** On every network, for ordered pairs `e` and `f`,
 `½ ∑_{x, y} Y(e, (x, y)) Y((x, y), f) = Y(e, f)`, the sum running over all ordered pairs, so that
